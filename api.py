@@ -12,7 +12,7 @@ import json
 import time
 import httpx
 from bs4 import BeautifulSoup
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -40,8 +40,44 @@ LLM_URL = os.environ.get("LLM_URL", "")
 LLM_KEY = os.environ.get("LLM_KEY", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-3.5-turbo")
 
+# API key for paid tiers (set via environment variable)
+MASTER_API_KEY = os.environ.get("CONTENTFORGE_API_KEY", "")
+
 # Simple in-memory usage tracking (for freemium enforcement)
 USAGE_TRACKER = {}  # api_key -> {"count": N, "reset_date": timestamp}
+FREE_TIER_LIMIT = 10  # requests per month
+
+
+def check_usage(api_key: str) -> tuple[bool, str]:
+    """Check if the API key is within usage limits. Returns (allowed, message)."""
+    # If no master key is set, everything is free (demo mode)
+    if not MASTER_API_KEY:
+        return True, "Demo mode - no limits enforced"
+
+    # Paid API key (matches master key) = unlimited
+    if api_key == MASTER_API_KEY:
+        return True, "Pro tier - unlimited"
+
+    # Free tier (no key or unknown key) - track by IP/key
+    tracker_key = api_key or "anonymous"
+    now = time.time()
+
+    if tracker_key not in USAGE_TRACKER:
+        USAGE_TRACKER[tracker_key] = {"count": 0, "reset_date": now + 30 * 86400}
+
+    entry = USAGE_TRACKER[tracker_key]
+
+    # Reset if month has passed
+    if now > entry["reset_date"]:
+        entry["count"] = 0
+        entry["reset_date"] = now + 30 * 86400
+
+    if entry["count"] >= FREE_TIER_LIMIT:
+        return False, f"Free tier limit ({FREE_TIER_LIMIT} requests/month) exceeded. Upgrade at https://eddyscanlan.github.io/contentforge-api/"
+
+    entry["count"] += 1
+    remaining = FREE_TIER_LIMIT - entry["count"]
+    return True, f"Free tier: {remaining} requests remaining this month"
 
 
 class RepurposeRequest(BaseModel):
@@ -439,10 +475,15 @@ def health():
 
 
 @app.post("/api/v1/repurpose")
-def repurpose(request: RepurposeRequest):
+def repurpose(request: RepurposeRequest, x_api_key: Optional[str] = Header(None)):
     """Turn any URL into 10+ ready-to-publish content pieces."""
     start_time = time.time()
-    
+
+    # Check usage limits
+    allowed, usage_msg = check_usage(x_api_key or "")
+    if not allowed:
+        raise HTTPException(status_code=429, detail=usage_msg)
+
     # Step 1: Extract article
     try:
         article = extract_article(request.url)

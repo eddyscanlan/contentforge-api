@@ -330,7 +330,7 @@
         <h2>Simple integration</h2>
         <div class="code-block">
 <span class="com"># Turn any URL into 10+ content pieces</span>
-<span class="kw">curl</span> -X POST https://dc9ca5741b19007f-174-166-188-202.serveousercontent.com/api/v1/repurpose \
+<span class="kw">curl</span> -X POST https://be41151e922c69d1-174-166-188-202.serveousercontent.com/api/v1/repurpose \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"url": "https://blog.example.com/post", "tone": "professional"}'</span>
 
@@ -339,7 +339,7 @@
 
 <span class="com"># Python</span>
 <span class="kw">import</span> httpx
-resp = httpx.post(<span class="str">"https://dc9ca5741b19007f-174-166-188-202.serveousercontent.com/api/v1/repurpose"</span>,
+resp = httpx.post(<span class="str">"https://be41151e922c69d1-174-166-188-202.serveousercontent.com/api/v1/repurpose"</span>,
     json={<span class="str">"url"</span>: <span class="str">"https://blog.example.com/post"</span>})
 pieces = resp.json()[<span class="str">"content_pieces"</span>]
         </div>
@@ -431,7 +431,7 @@ pieces = resp.json()[<span class="str">"content_pieces"</span>]
 </footer>
 
 <script>
-    const API_BASE = 'https://dc9ca5741b19007f-174-166-188-202.serveousercontent.com';
+    const API_BASE = 'https://be41151e922c69d1-174-166-188-202.serveousercontent.com';
 
     let currentPieces = [];
     let activeTab = 0;
