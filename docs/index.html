@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContentForge API - Turn Any URL Into 10+ Content Pieces</title>
+    <meta name="description" content="ContentForge API turns any blog post URL into tweets, LinkedIn posts, email sequences, and 8 more content pieces in under 1 second. Free tier available.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 80px 20px 60px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { font-size: 1.2rem; color: #94a3b8; max-width: 600px; margin: 0 auto 32px; }
+        .hero .badges { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+        .badge {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .badge strong { color: #38bdf8; }
+
+        /* Demo */
+        .demo-section {
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+            padding: 40px 20px;
+        }
+        .demo-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .demo-card h2 { font-size: 1.3rem; margin-bottom: 16px; color: #f1f5f9; }
+        .demo-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+        .demo-input-row input {
+            flex: 1;
+            padding: 12px 16px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+        .demo-input-row input::placeholder { color: #64748b; }
+        .demo-input-row select {
+            padding: 12px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .demo-status {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            min-height: 20px;
+        }
+        .demo-status.success { color: #4ade80; }
+        .demo-status.error { color: #f87171; }
+        .demo-status.loading { color: #fbbf24; }
+
+        .results-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .tab {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: all 0.15s;
+        }
+        .tab:hover { border-color: #475569; color: #cbd5e1; }
+        .tab.active { background: #334155; color: #38bdf8; border-color: #38bdf8; }
+
+        .result-content {
+            background: #0d1526;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #cbd5e1;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .result-content:empty::before {
+            content: 'Results will appear here...';
+            color: #475569;
+        }
+
+        /* Features */
+        .features { padding: 60px 20px; }
+        .features h2 { text-align: center; font-size: 2rem; margin-bottom: 40px; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 24px;
+        }
+        .feature-card .icon { font-size: 1.8rem; margin-bottom: 12px; }
+        .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; color: #f1f5f9; }
+        .feature-card p { font-size: 0.9rem; color: #94a3b8; }
+
+        /* Pricing */
+        .pricing { padding: 60px 20px; background: #1e293b; }
+        .pricing h2 { text-align: center; font-size: 2rem; margin-bottom: 40px; }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .price-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+        }
+        .price-card.featured { border-color: #3b82f6; box-shadow: 0 0 20px rgba(59,130,246,0.15); }
+        .price-card .tier { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 8px; }
+        .price-card .price { font-size: 2.2rem; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+        .price-card .price span { font-size: 0.9rem; font-weight: 400; color: #64748b; }
+        .price-card .desc { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+        .price-card ul { list-style: none; text-align: left; }
+        .price-card li { font-size: 0.85rem; color: #cbd5e1; padding: 4px 0; }
+        .price-card li::before { content: '> '; color: #3b82f6; }
+
+        /* Code */
+        .code-section { padding: 60px 20px; }
+        .code-section h2 { text-align: center; font-size: 2rem; margin-bottom: 32px; }
+        .code-block {
+            background: #0d1526;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #94a3b8;
+        }
+        .code-block .kw { color: #c084fc; }
+        .code-block .str { color: #4ade80; }
+        .code-block .com { color: #475569; }
+
+        /* Footer */
+        footer { padding: 40px 20px; text-align: center; color: #475569; font-size: 0.85rem; border-top: 1px solid #1e293b; }
+        footer a { color: #38bdf8; text-decoration: none; }
+
+        /* API Docs */
+        .api-docs { padding: 60px 20px; }
+        .api-docs h2 { text-align: center; font-size: 2rem; margin-bottom: 32px; }
+        .api-docs .endpoint {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .api-docs .method {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+        .method.POST { background: #16a34a; color: white; }
+        .method.GET { background: #2563eb; color: white; }
+        .api-docs .path { font-family: monospace; color: #e2e8f0; }
+        .api-docs .desc { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.8rem; }
+            .demo-input-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="container">
+        <h1>ContentForge API</h1>
+        <p>Turn any blog post URL into 10+ ready-to-publish content pieces in under 1 second. Tweets, LinkedIn posts, email sequences, and more - all from a single API call.</p>
+        <div class="badges">
+            <span class="badge"><strong>11</strong> content types</span>
+            <span class="badge"><strong>&lt;1s</strong> response time</span>
+            <span class="badge"><strong>No LLM</strong> required</span>
+            <span class="badge"><strong>Free</strong> tier</span>
+        </div>
+    </div>
+</div>
+
+<div class="demo-section">
+    <div class="container">
+        <div class="demo-card">
+            <h2>Try it now</h2>
+            <div class="demo-input-row">
+                <input type="text" id="url-input" placeholder="Paste a blog post URL..." value="https://www.paulgraham.com/ds.html">
+                <select id="tone-select">
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual</option>
+                    <option value="witty">Witty</option>
+                    <option value="authoritative">Authoritative</option>
+                </select>
+                <button class="btn-primary" id="generate-btn" onclick="generateContent()">Generate</button>
+            </div>
+            <div class="demo-status" id="status"></div>
+            <div class="results-tabs" id="tabs" style="display:none;"></div>
+            <div class="result-content" id="result"></div>
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <div class="container">
+        <h2>What you get</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon">🐦</div>
+                <h3>Twitter/X Thread</h3>
+                <p>5-7 tweet thread with hook, key takeaways, and CTA. Ready to post.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💼</div>
+                <h3>LinkedIn Post</h3>
+                <p>Engaging post with hooks, bullet points, and hashtags for maximum reach.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📧</div>
+                <h3>Email Sequence</h3>
+                <p>3-part email sequence with subject lines, designed to nurture leads.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📸</div>
+                <h3>Instagram Caption</h3>
+                <p>Caption with emojis, key points, and relevant hashtags.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🎥</div>
+                <h3>YouTube Script</h3>
+                <p>60-90 second short script with hook, intro, main content, and CTA.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📰</div>
+                <h3>Newsletter Intro</h3>
+                <p>Opening paragraph for your newsletter that hooks readers immediately.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💬</div>
+                <h3>Quote Cards</h3>
+                <p>3 quotable excerpts perfect for social media graphics.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Carousel Outline</h3>
+                <p>LinkedIn carousel slide-by-slide outline with titles and content.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📝</div>
+                <h3>Blog Summary</h3>
+                <p>2-paragraph summary with key takeaways for republishing.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="code-section">
+    <div class="container">
+        <h2>Simple integration</h2>
+        <div class="code-block">
+<span class="com"># Turn any URL into 10+ content pieces</span>
+<span class="kw">curl</span> -X POST https://contentforge-api.vercel.app/api/v1/repurpose \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"url": "https://blog.example.com/post", "tone": "professional"}'</span>
+
+<span class="com"># Response: 11 content pieces in &lt;1 second</span>
+<span class="com"># No API key needed for free tier (10 req/month)</span>
+
+<span class="com"># Python</span>
+<span class="kw">import</span> httpx
+resp = httpx.post(<span class="str">"https://contentforge-api.vercel.app/api/v1/repurpose"</span>,
+    json={<span class="str">"url"</span>: <span class="str">"https://blog.example.com/post"</span>})
+pieces = resp.json()[<span class="str">"content_pieces"</span>]
+        </div>
+    </div>
+</div>
+
+<div class="api-docs">
+    <div class="container">
+        <h2>API Reference</h2>
+        <div class="endpoint">
+            <span class="method POST">POST</span>
+            <span class="path">/api/v1/repurpose</span>
+            <div class="desc">Generate 10+ content pieces from a URL. Body: {"url": "...", "tone": "professional", "format": "all"}</div>
+        </div>
+        <div class="endpoint">
+            <span class="method GET">GET</span>
+            <span class="path">/api/v1/repurpose?url=https://...&tone=professional</span>
+            <div class="desc">Same as POST, but via GET for easy testing and simple integrations.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method GET">GET</span>
+            <span class="path">/health</span>
+            <div class="desc">Health check endpoint.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method GET">GET</span>
+            <span class="path">/docs</span>
+            <div class="desc">Interactive Swagger UI documentation.</div>
+        </div>
+    </div>
+</div>
+
+<div class="pricing">
+    <div class="container">
+        <h2>Pricing</h2>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="tier">Free</div>
+                <div class="price">$0<span>/mo</span></div>
+                <div class="desc">Test drive the API</div>
+                <ul>
+                    <li>10 requests/month</li>
+                    <li>All content types</li>
+                    <li>Community support</li>
+                </ul>
+            </div>
+            <div class="price-card featured">
+                <div class="tier">Starter</div>
+                <div class="price">$9<span>/mo</span></div>
+                <div class="desc">For solo creators</div>
+                <ul>
+                    <li>100 requests/month</li>
+                    <li>All content types</li>
+                    <li>Priority support</li>
+                    <li>Custom tones</li>
+                </ul>
+            </div>
+            <div class="price-card">
+                <div class="tier">Pro</div>
+                <div class="price">$29<span>/mo</span></div>
+                <div class="desc">For agencies & teams</div>
+                <ul>
+                    <li>500 requests/month</li>
+                    <li>All content types</li>
+                    <li>API key auth</li>
+                    <li>Webhook callbacks</li>
+                </ul>
+            </div>
+            <div class="price-card">
+                <div class="tier">Business</div>
+                <div class="price">$99<span>/mo</span></div>
+                <div class="desc">White-label rights</div>
+                <ul>
+                    <li>2,000 requests/month</li>
+                    <li>White-label rights</li>
+                    <li>Custom branding</li>
+                    <li>Dedicated support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p>ContentForge API &mdash; Built by ContentForge. <a href="https://github.com/eddyscanlan/contentforge-api">GitHub</a> &middot; <a href="/docs">API Docs</a></p>
+        <p style="margin-top:8px;">&copy; 2026 ContentForge. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    const API_BASE = window.location.hostname === 'eddyscanlan.github.io'
+        ? 'https://contentforge-api.vercel.app'
+        : window.location.origin;
+
+    let currentPieces = [];
+    let activeTab = 0;
+
+    async function generateContent() {
+        const url = document.getElementById('url-input').value.trim();
+        const tone = document.getElementById('tone-select').value;
+        const statusEl = document.getElementById('status');
+        const resultEl = document.getElementById('result');
+        const tabsEl = document.getElementById('tabs');
+        const btn = document.getElementById('generate-btn');
+
+        if (!url) {
+            statusEl.textContent = 'Please enter a URL';
+            statusEl.className = 'demo-status error';
+            return;
+        }
+
+        btn.disabled = true;
+        statusEl.textContent = 'Fetching and generating content...';
+        statusEl.className = 'demo-status loading';
+        resultEl.textContent = '';
+        tabsEl.style.display = 'none';
+
+        try {
+            const response = await fetch(`${API_BASE}/api/v1/repurpose`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, tone })
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.detail || `HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            currentPieces = data.content_pieces;
+            activeTab = 0;
+
+            statusEl.textContent = `Generated ${data.total_pieces} content pieces in ${data.processing_time_seconds}s from "${data.source.title}"`;
+            statusEl.className = 'demo-status success';
+
+            // Build tabs
+            tabsEl.innerHTML = '';
+            tabsEl.style.display = 'flex';
+            currentPieces.forEach((piece, i) => {
+                const tab = document.createElement('div');
+                tab.className = 'tab' + (i === 0 ? ' active' : '');
+                tab.textContent = piece.type.replace(/_/g, ' ');
+                tab.onclick = () => switchTab(i);
+                tabsEl.appendChild(tab);
+            });
+
+            showPiece(0);
+        } catch (err) {
+            statusEl.textContent = `Error: ${err.message}`;
+            statusEl.className = 'demo-status error';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function switchTab(i) {
+        activeTab = i;
+        document.querySelectorAll('.tab').forEach((t, idx) => {
+            t.classList.toggle('active', idx === i);
+        });
+        showPiece(i);
+    }
+
+    function showPiece(i) {
+        const piece = currentPieces[i];
+        const resultEl = document.getElementById('result');
+        resultEl.textContent = piece.content;
+    }
+</script>
+
+</body>
+</html>
