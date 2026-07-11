@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "ContentForge API",
+    "description": "Turn any URL into 10+ ready-to-publish content pieces in under 1 second.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://be41151e922c69d1-174-166-188-202.serveousercontent.com",
+      "description": "ContentForge API base URL"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "description": "API key for paid tiers (optional for free tier)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Repurpose URL (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "description": "API key for paid tiers (optional for free tier)"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://www.paulgraham.com/ds.html\",\n  \"tone\": \"professional\",\n  \"audience\": \"general\",\n  \"format\": \"all\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/repurpose",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "repurpose"]
+        }
+      },
+      "description": "Generate 10+ content pieces from any URL. Returns tweet threads, LinkedIn posts, email sequences, Instagram captions, YouTube scripts, and more."
+    },
+    {
+      "name": "Repurpose URL (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}",
+            "description": "API key for paid tiers (optional for free tier)"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/repurpose?url=https://www.paulgraham.com/ds.html&tone=professional",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "repurpose"],
+          "query": [
+            {
+              "key": "url",
+              "value": "https://www.paulgraham.com/ds.html"
+            },
+            {
+              "key": "tone",
+              "value": "professional"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        }
+      }
+    }
+  ]
+}
